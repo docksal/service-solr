@@ -86,6 +86,9 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
       -
+        name: Build Configset
+        run: VERSION=${{ env.VERSION }} scripts/prepare_configsets.sh
+      -
         # Build and cache image in the registry
         name: Build image
         uses: docker/build-push-action@v2
