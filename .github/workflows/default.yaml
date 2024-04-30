@@ -47,12 +47,6 @@ jobs:
           -
             arch: arm64
             version: "9.5"
-          -
-            arch: amd64
-            version: "9.6"
-          -
-            arch: arm64
-            version: "9.6"
 
     env:
       ARCH: ${{ matrix.arch }}
@@ -126,9 +120,6 @@ jobs:
           -
             arch: amd64
             version: "9.5"
-          -
-            arch: amd64
-            version: "9.6"
         
     env:
       ARCH: ${{ matrix.arch }}
@@ -204,7 +195,6 @@ jobs:
           - "8.11"
           - "9.4"
           - "9.5"
-          - "9.6"
 
     env:
       VERSION_PREFIX: ""
