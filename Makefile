@@ -3,6 +3,10 @@
 # Allow using a different docker binary
 DOCKER ?= docker
 
+# Force BuildKit mode for builds
+# See https://docs.docker.com/buildx/working-with-buildx/
+DOCKER_BUILDKIT=1
+
 VERSION ?= 8.1.1
 FROM ?= solr:8.1.1-slim
 TAG ?= $(VERSION)
@@ -23,10 +27,10 @@ endif
 build:
 	git checkout -- configsets
 	VERSION=$(VERSION) scripts/prepare_configsets.sh
-	docker build -t $(IMAGE):$(TAG) --build-arg FROM=$(FROM) --build-arg VERSION=$(VERSION) --build-arg SOLR_DEFAULT_CONFIG_SET=$(SOLR_DEFAULT_CONFIG_SET) .
+	docker build -t $(BUILD_IMAGE_TAG) --build-arg FROM=$(FROM) --build-arg VERSION=$(VERSION) --build-arg SOLR_DEFAULT_CONFIG_SET=$(SOLR_DEFAULT_CONFIG_SET) .
 
 test:
-	IMAGE=$(IMAGE):$(TAG) NAME=$(NAME) VERSION=$(VERSION) ./tests/test.bats
+	IMAGE=$(BUILD_IMAGE_TAG) NAME=$(NAME) VERSION=$(VERSION) ./tests/test.bats
 
 push:
 	$(DOCKER) push $(BUILD_IMAGE_TAG)
