@@ -7,14 +7,14 @@ DOCKER ?= docker
 # See https://docs.docker.com/buildx/working-with-buildx/
 DOCKER_BUILDKIT=1
 
-VERSION ?= 8.11.3
-FROM ?= solr:8.11.3-slim
+VERSION ?= 9.4.1
+FROM ?= solr:9.4.1-slim
 TAG ?= $(VERSION)
 
 IMAGE ?= docksal/solr
 BUILD_IMAGE_TAG ?= $(IMAGE):$(VERSION)-build
 NAME = docksal-solr-$(VERSION)
-SOLR_DEFAULT_CONFIG_SET ?= search_api_solr_8.x-3.0
+SOLR_DEFAULT_CONFIG_SET ?= search_api_solr_4.3.3
 
 ifneq ($(STABILITY_TAG),)
 	ifneq ($(TAG),latest)
@@ -39,7 +39,7 @@ shell: clean
 	$(DOCKER) run --rm --name $(NAME) -it $(PORTS) $(VOLUMES) $(ENV) $(BUILD_IMAGE_TAG) /bin/bash
 
 run: clean
-	$(DOCKER) run --rm --name $(NAME) -it $(PORTS) $(VOLUMES) $(ENV) $(BUILD_IMAGE_TAG)
+	$(DOCKER) run --rm --name $(NAME) -it -d $(PORTS) $(VOLUMES) $(ENV) $(BUILD_IMAGE_TAG)
 
 start: clean
 	$(DOCKER) run -d --name $(NAME) $(PORTS) $(VOLUMES) $(ENV) $(BUILD_IMAGE_TAG)
