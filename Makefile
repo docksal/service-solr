@@ -7,8 +7,8 @@ DOCKER ?= docker
 # See https://docs.docker.com/buildx/working-with-buildx/
 DOCKER_BUILDKIT=1
 
-VERSION ?= 8.1.1
-FROM ?= solr:8.1.1-slim
+VERSION ?= 8.11.3
+FROM ?= solr:8.11.3-slim
 TAG ?= $(VERSION)
 
 IMAGE ?= docksal/solr

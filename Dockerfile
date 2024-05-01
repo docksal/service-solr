@@ -16,20 +16,21 @@ COPY scripts/docksal-preinit /scripts/docksal-preinit
 
 RUN set -xe; \
 	apt-get update && \
-	apt-get -y install sudo; \
+	apt-get -y install sudo net-tools; \
 	echo "solr ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/solr; \
 	rm -rf /var/lib/apt/lists/*
 
 RUN set -xe; \
 	ln -s /opt/solr/dist /opt/dist; \
 	ln -s /opt/solr/contrib /opt/contrib; \
-	if [[ "$VERSION" =~ "9" ]]; then \
+	MAJOR_VERSION=$(echo "${VERSION}" | cut -d. -f1); \
+	if [ "${MAJOR_VERSION}" = "9" ]; then \
 			# Needed for 9.x and above
 			sed -i '/exec "$@"/i . docksal-preinit' /opt/solr/docker/scripts/docker-entrypoint.sh; \
 			mv /scripts/healthcheck.sh /scripts/docksal-preinit /opt/solr/docker/scripts/; \
 			chown -R solr:solr /opt/solr/docker /opt/solr/server/solr; \
 	fi; \
-	if [[ "$VERSION" =~ "8" ]]; then \
+	if [ "${MAJOR_VERSION}" = "8" ]; then \
 			# Needed for 8.x and below
 			sed -i '/exec "$@"/i . docksal-preinit' /opt/docker-solr/scripts/docker-entrypoint.sh; \
 			mv /scripts/healthcheck.sh /scripts/docksal-preinit /opt/docker-solr/scripts/; \
