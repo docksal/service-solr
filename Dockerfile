@@ -11,8 +11,8 @@ ENV SOLR_HOME="/opt/solr/server/solr"
 
 USER root
 COPY configsets /opt/docker-solr/configsets
-COPY scripts/healthcheck.sh /opt/docker-solr/healthcheck.sh
-COPY scripts/docksal-preinit /opt/docker-solr/docksal-preinit
+COPY scripts/healthcheck.sh /opt/docker-solr/scripts/healthcheck.sh
+COPY scripts/docksal-preinit /opt/docker-solr/scripts/docksal-preinit
 
 RUN set -xe; \
 	apt-get update && \
@@ -27,7 +27,7 @@ RUN set -xe; \
 	if [ "${MAJOR_VERSION}" = "9" ]; then \
 			# Needed for 9.x and above
 			sed -i '/exec "$@"/i . docksal-preinit' /opt/solr/docker/scripts/docker-entrypoint.sh; \
-			cp /opt/docker-solr/healthcheck.sh /opt/docker-solr/docksal-preinit /opt/solr/docker/scripts/; \
+			cp /opt/docker-solr/scripts/healthcheck.sh /opt/docker-solr/scripts/docksal-preinit /opt/solr/docker/scripts/; \
 	fi; \
 	if [ "${MAJOR_VERSION}" = "8" ]; then \
 			# Needed for 8.x and below
