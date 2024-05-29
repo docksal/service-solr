@@ -1,12 +1,20 @@
 -include env_make
 
-VERSION ?= 8.1.1
-FROM ?= solr:8.1.1-slim
+# Allow using a different docker binary
+DOCKER ?= docker
+
+# Force BuildKit mode for builds
+# See https://docs.docker.com/buildx/working-with-buildx/
+DOCKER_BUILDKIT=1
+
+VERSION ?= 9.4.1
+FROM ?= solr:9.4.1-slim
 TAG ?= $(VERSION)
 
-REPO ?= docksal/solr
+IMAGE ?= docksal/solr
+BUILD_IMAGE_TAG ?= $(IMAGE):$(VERSION)-build
 NAME = docksal-solr-$(VERSION)
-SOLR_DEFAULT_CONFIG_SET ?= search_api_solr_8.x-3.0
+SOLR_DEFAULT_CONFIG_SET ?= search_api_solr_4.3.3
 
 ifneq ($(STABILITY_TAG),)
 	ifneq ($(TAG),latest)
@@ -19,34 +27,34 @@ endif
 build:
 	git checkout -- configsets
 	VERSION=$(VERSION) scripts/prepare_configsets.sh
-	docker build -t $(REPO):$(TAG) --build-arg FROM=$(FROM) --build-arg VERSION=$(VERSION) --build-arg SOLR_DEFAULT_CONFIG_SET=$(SOLR_DEFAULT_CONFIG_SET) .
+	docker build -t $(BUILD_IMAGE_TAG) --build-arg FROM=$(FROM) --build-arg VERSION=$(VERSION) --build-arg SOLR_DEFAULT_CONFIG_SET=$(SOLR_DEFAULT_CONFIG_SET) .
 
 test:
-	IMAGE=$(REPO):$(TAG) NAME=$(NAME) VERSION=$(VERSION) ./tests/test.bats
+	IMAGE=$(BUILD_IMAGE_TAG) NAME=$(NAME) VERSION=$(VERSION) ./tests/test.bats
 
 push:
-	docker push $(REPO):$(TAG)
+	$(DOCKER) push $(BUILD_IMAGE_TAG)
 
 shell: clean
-	docker run --rm --name $(NAME) -it $(PORTS) $(VOLUMES) $(ENV) $(REPO):$(TAG) /bin/bash
+	$(DOCKER) run --rm --name $(NAME) -it $(PORTS) $(VOLUMES) $(ENV) $(BUILD_IMAGE_TAG) /bin/bash
 
 run: clean
-	docker run --rm --name $(NAME) -it $(PORTS) $(VOLUMES) $(ENV) $(REPO):$(TAG)
+	$(DOCKER) run --rm --name $(NAME) -it -d $(PORTS) $(VOLUMES) $(ENV) $(BUILD_IMAGE_TAG)
 
 start: clean
-	docker run -d --name $(NAME) $(PORTS) $(VOLUMES) $(ENV) $(REPO):$(TAG)
+	$(DOCKER) run -d --name $(NAME) $(PORTS) $(VOLUMES) $(ENV) $(BUILD_IMAGE_TAG)
 
 exec:
-	docker exec $(NAME) /bin/bash -c "$(CMD)"
+	$(DOCKER) exec $(NAME) /bin/bash -c "$(CMD)"
 
 stop:
-	docker stop $(NAME)
+	$(DOCKER) stop $(NAME)
 
 logs:
-	docker logs $(NAME)
+	$(DOCKER) logs $(NAME)
 
 clean:
-	docker rm -f $(NAME) >/dev/null 2>&1 || true
+	$(DOCKER) rm -f $(NAME) >/dev/null 2>&1 || true
 
 release: build push
 
